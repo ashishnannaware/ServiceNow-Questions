@@ -72,8 +72,57 @@
   }
   .a code{font-family:'Fira Code', Consolas, monospace;}
   footer{text-align:center; color:#94a3b8; font-size:12.5px; padding:20px 0 40px;}
+  /* ---- Question Type filter ---- */
+  .filter-bar{
+    position:sticky; top:0; z-index:50; background:#fff; border-bottom:1px solid #e2e8f0;
+    box-shadow:0 4px 12px rgba(15,23,42,0.06);
+  }
+  .filter-inner{
+    max-width:980px; margin:0 auto; padding:10px 18px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .filter-label{font-size:13px; font-weight:700; color:#0f172a;}
+  .ms{position:relative;}
+  .ms-toggle{
+    min-width:240px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 12px;
+    font:inherit; font-size:13.5px; color:#1f2937; cursor:pointer; text-align:left;
+  }
+  .ms-toggle:hover{border-color:#0369a1;}
+  .ms-toggle:focus-visible{outline:2px solid #0369a1; outline-offset:2px;}
+  .ms-caret{font-size:10px; color:#64748b; transition:transform .15s;}
+  .ms.open .ms-caret{transform:rotate(180deg);}
+  .ms-menu{
+    display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:100%; width:max-content;
+    background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:6px;
+    box-shadow:0 12px 28px rgba(15,23,42,0.15);
+  }
+  .ms.open .ms-menu{display:block;}
+  .ms-menu label{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; cursor:pointer;
+    font-size:13.5px; color:#1f2937;
+  }
+  .ms-menu label:hover{background:#f1f5f9;}
+  .ms-menu input{width:15px; height:15px; accent-color:#0369a1; margin:0;}
+  .ms-menu .dot{display:inline-block; width:10px; height:10px; border-radius:50%;}
+  .ms-menu .n{margin-left:auto; padding-left:14px; color:#94a3b8; font-size:12px;}
+  .ms-menu-scroll{max-width:min(460px, calc(100vw - 36px));}
+  .ms-menu-scroll .ms-options{max-height:min(380px, 60vh); overflow-y:auto;}
+  .ms-menu-scroll label{white-space:normal; line-height:1.35;}
+  #topic-ms .ms-toggle{max-width:300px;}
+  #topic-ms .ms-toggle #topic-summary{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ms-menu label.ms-empty{opacity:.45;}
+  .ms-actions{display:flex; justify-content:space-between; border-top:1px solid #f1f5f9; margin-top:4px; padding:6px 4px 2px;}
+  .ms-actions button{background:none; border:0; color:#0369a1; font:inherit; font-size:12.5px; cursor:pointer; padding:4px 6px;}
+  .ms-actions button:hover{text-decoration:underline;}
+  .filter-status{font-size:13px; color:#64748b;}
+  .filter-hidden{display:none !important;}
+  .no-results{
+    background:#fff; border:1px dashed #cbd5e1; border-radius:12px; padding:28px; text-align:center;
+    color:#64748b; margin-bottom:26px;
+  }
   @media (max-width: 700px){
     nav.toc ol{columns:1;}
+    .ms, .ms-toggle, #topic-ms .ms-toggle{width:100%; max-width:none;}
   }
 </style>
 </head>
@@ -88,6 +137,40 @@
     <span><span class="dot" style="background:#166534;"></span> Admin &amp; Scripting</span>
   </div>
 </header>
+<div class="filter-bar">
+  <div class="filter-inner">
+    <span class="filter-label" id="qtype-label">Question Type</span>
+    <div class="ms" id="qtype-ms">
+      <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="qtype-label qtype-summary">
+        <span id="qtype-summary">All types</span><span class="ms-caret">&#9660;</span>
+      </button>
+      <div class="ms-menu" role="group" aria-labelledby="qtype-label">
+        <label><input type="checkbox" value="important"><span class="dot" style="background:#f59e0b;"></span> Important / frequently asked<span class="n" data-count="important"></span></label>
+        <label><input type="checkbox" value="core"><span class="dot" style="background:#1e40af;"></span> Core Q&amp;A<span class="n" data-count="core"></span></label>
+        <label><input type="checkbox" value="deep"><span class="dot" style="background:#991b1b;"></span> Detailed / Deep-dive<span class="n" data-count="deep"></span></label>
+        <label><input type="checkbox" value="admin"><span class="dot" style="background:#166534;"></span> Admin &amp; Scripting<span class="n" data-count="admin"></span></label>
+        <div class="ms-actions">
+          <button type="button" data-act="all">Select all</button>
+          <button type="button" data-act="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <span class="filter-label" id="topic-label">Topics</span>
+    <div class="ms" id="topic-ms">
+      <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="topic-label topic-summary">
+        <span id="topic-summary">All topics</span><span class="ms-caret">&#9660;</span>
+      </button>
+      <div class="ms-menu ms-menu-scroll" role="group" aria-labelledby="topic-label">
+        <div class="ms-options"></div>
+        <div class="ms-actions">
+          <button type="button" data-act="all">Select all</button>
+          <button type="button" data-act="clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <span class="filter-status" id="qtype-status"></span>
+  </div>
+</div>
 <div class="container">
 <nav class="toc">
   <h2>Topics (click to jump)</h2>
@@ -7123,5 +7206,134 @@ current.setDisplayValue(&#x27;field_name&quot;,value); here if reference field g
 </section><footer>Compiled &amp; organized for interview preparation. Star (&#9733;) marks questions that are commonly repeated / high-priority across multiple interview sources. Practice questions with no listed answer are meant for self-preparation.</footer>
 </div>
 <script>hljs.highlightAll();</script>
+<script>
+(function(){
+  var status = document.getElementById('qtype-status');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.qa'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.topic'));
+  var typeNames = {important:'Important', core:'Core', deep:'Detailed', admin:'Admin & Scripting'};
+  var topicNames = {};
+
+  // Tag each question with its types (a question can be Important AND one of Core/Detailed/Admin)
+  cards.forEach(function(c){
+    var t = [];
+    if (c.classList.contains('important')) t.push('important');
+    if (c.querySelector('.badge-main')) t.push('core');
+    if (c.querySelector('.badge-deep')) t.push('deep');
+    if (c.querySelector('.badge-admin')) t.push('admin');
+    c._types = t;
+  });
+
+  // Build the Topics options from the page sections (count taken from the topic list)
+  var topicOpts = document.querySelector('#topic-ms .ms-options');
+  sections.forEach(function(s){
+    var name = s.querySelector('h2').textContent.trim();
+    var link = document.querySelector('nav.toc a[href="#'+s.id+'"]');
+    var cnt = link && link.parentNode.querySelector('.count');
+    topicNames[s.id] = name;
+    var label = document.createElement('label');
+    var box = document.createElement('input');
+    box.type = 'checkbox'; box.value = s.id;
+    var n = document.createElement('span');
+    n.className = 'n'; n.textContent = cnt ? cnt.textContent : '';
+    s._optCount = n; s._optLabel = label; s._origCount = n.textContent;
+    label.appendChild(box);
+    label.appendChild(document.createTextNode(' ' + name));
+    label.appendChild(n);
+    topicOpts.appendChild(label);
+  });
+
+  var noRes = document.createElement('div');
+  noRes.className = 'no-results filter-hidden';
+  noRes.textContent = 'No questions match the selected filters.';
+  document.querySelector('footer').before(noRes);
+
+  var menus = [];
+  function multiselect(id, names, allText, unit, onChange){
+    var ms = document.getElementById(id);
+    var toggle = ms.querySelector('.ms-toggle');
+    var summary = toggle.querySelector('span');
+    var boxes = Array.prototype.slice.call(ms.querySelectorAll('input[type=checkbox]'));
+    function selected(){ return boxes.filter(function(b){ return b.checked; }).map(function(b){ return b.value; }); }
+    function refresh(){
+      var sel = selected();
+      summary.textContent = !sel.length ? allText
+        : sel.length === boxes.length ? allText + ' (' + sel.length + ' selected)'
+        : sel.length <= 2 ? sel.map(function(k){ return names[k]; }).join(', ')
+        : sel.length + ' ' + unit + ' selected';
+      toggle.title = sel.length ? sel.map(function(k){ return names[k]; }).join('\n') : '';
+      onChange();
+    }
+    function setOpen(open){
+      ms.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open);
+    }
+    toggle.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = !ms.classList.contains('open');
+      menus.forEach(function(m){ m.setOpen(false); });
+      setOpen(open);
+    });
+    ms.querySelector('.ms-menu').addEventListener('click', function(e){ e.stopPropagation(); });
+    boxes.forEach(function(b){ b.addEventListener('change', refresh); });
+    ms.querySelector('[data-act="all"]').addEventListener('click', function(){ boxes.forEach(function(b){ b.checked = true; }); refresh(); });
+    ms.querySelector('[data-act="clear"]').addEventListener('click', function(){ boxes.forEach(function(b){ b.checked = false; }); refresh(); });
+    var api = {selected:selected, setOpen:setOpen, refresh:refresh};
+    menus.push(api);
+    return api;
+  }
+
+  var types, topics;
+  function apply(){
+    if (!types || !topics) return;
+    var selTypes = types.selected(), selTopics = topics.selected();
+    var typeActive = selTypes.length > 0, topicActive = selTopics.length > 0;
+    var shown = 0;
+    sections.forEach(function(s){
+      var inTopic = !topicActive || selTopics.indexOf(s.id) > -1;
+      var n = 0, typeMatches = 0;
+      s.querySelectorAll('.qa').forEach(function(c){
+        var typeOk = !typeActive || c._types.some(function(t){ return selTypes.indexOf(t) > -1; });
+        if (typeOk) typeMatches++;
+        var ok = inTopic && typeOk;
+        c.classList.toggle('filter-hidden', !ok);
+        if (ok) n++;
+      });
+      // Topic option count follows the selected question types
+      s._optCount.textContent = typeActive ? '(' + typeMatches + ')' : s._origCount;
+      s._optLabel.classList.toggle('ms-empty', typeActive && typeMatches === 0);
+      shown += n;
+      // Untyped practice lists are hidden while a type filter is active
+      var practice = s.querySelectorAll('h3.practice-head, ol.practice-list');
+      practice.forEach(function(el){ el.classList.toggle('filter-hidden', typeActive); });
+      var visible = inTopic && (n > 0 || (!typeActive && practice.length > 0));
+      s.classList.toggle('filter-hidden', !visible);
+      var link = document.querySelector('nav.toc a[href="#'+s.id+'"]');
+      if (link){
+        var li = link.parentNode, cnt = li.querySelector('.count');
+        if (cnt){
+          if (cnt.dataset.orig === undefined) cnt.dataset.orig = cnt.textContent;
+          cnt.textContent = typeActive ? '('+n+')' : cnt.dataset.orig;
+        }
+        li.classList.toggle('filter-hidden', !visible);
+      }
+    });
+    var active = typeActive || topicActive;
+    status.textContent = active ? 'Showing ' + shown + ' of ' + cards.length + ' questions' : cards.length + ' questions';
+    noRes.classList.toggle('filter-hidden', !(active && shown === 0 && !document.querySelector('section.topic:not(.filter-hidden)')));
+  }
+
+  types = multiselect('qtype-ms', typeNames, 'All types', 'types', apply);
+  topics = multiselect('topic-ms', topicNames, 'All topics', 'topics', apply);
+  ['important','core','deep','admin'].forEach(function(k){
+    document.querySelector('#qtype-ms [data-count="'+k+'"]').textContent =
+      cards.filter(function(c){ return c._types.indexOf(k) > -1; }).length;
+  });
+  document.addEventListener('click', function(){ menus.forEach(function(m){ m.setOpen(false); }); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ menus.forEach(function(m){ m.setOpen(false); }); } });
+
+  apply();
+})();
+</script>
 </body>
 </html>
